@@ -161,6 +161,31 @@ io.on("connection", async (socket) => {
     }
   });
 
+  // 6. TYPING INDICATORS
+  socket.on("typing", (data) => {
+    const { targetId, isRoom, sender } = data;
+    if (isRoom) {
+      socket.to(targetId).emit("user_typing", { sender, targetId, isRoom: true });
+    } else {
+      const recipientSocketId = users.get(targetId);
+      if (recipientSocketId) {
+        io.to(recipientSocketId).emit("user_typing", { sender, targetId: sender, isRoom: false });
+      }
+    }
+  });
+
+  socket.on("stop_typing", (data) => {
+    const { targetId, isRoom, sender } = data;
+    if (isRoom) {
+      socket.to(targetId).emit("user_stop_typing", { sender, targetId, isRoom: true });
+    } else {
+      const recipientSocketId = users.get(targetId);
+      if (recipientSocketId) {
+        io.to(recipientSocketId).emit("user_stop_typing", { sender, targetId: sender, isRoom: false });
+      }
+    }
+  });
+
   socket.on("disconnect", () => {
     for (let [userId, socketId] of users.entries()) {
       if (socketId === socket.id) {
