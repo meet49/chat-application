@@ -10,12 +10,34 @@ app.use(cors());
 const PORT = process.env.PORT || 3001;
 // DB Configuration
 const pool = new Pool({
+  connectionString: process.env.DATABASE_URL, 
+  ssl: process.env.DATABASE_URL ? { rejectUnauthorized: false } : false,
   user: process.env.DB_USER || "postgres",
   host: process.env.DB_HOST || "localhost",
   database: process.env.DB_NAME || "testdb",
   password: process.env.DB_PASSWORD || "meet2002",
-  port: parseInt(process.env.DB_PORT) || 5432,
+  port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
 });
+
+// ऑटोमैटिक टेबल क्रिएशन
+async function initDB() {
+  try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS chat_messages (
+        id SERIAL PRIMARY KEY,
+        sender VARCHAR(255),
+        recipient VARCHAR(255),
+        room VARCHAR(255),
+        message TEXT,
+        timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+    console.log("✅ Database Table Verified/Created");
+  } catch (err) {
+    console.error("❌ DB Initialization Error:", err.message);
+  }
+}
+initDB();
 
 const server = http.createServer(app);
 
