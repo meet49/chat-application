@@ -19,7 +19,6 @@ const pool = new Pool({
   port: process.env.DB_PORT ? parseInt(process.env.DB_PORT) : 5432,
 });
 
-// ऑटोमैटिक टेबल क्रिएशन
 async function initDB() {
   try {
     await pool.query(`
